@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ms">
 <head>
-  <meta name="ibtr-versi" content="1.d289ae35c869">
+  <meta name="ibtr-versi" content="1.b2e3d657d9cf">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
   <script>window.IBTR_API = "https://script.google.com/macros/s/AKfycby2p1Cd02pJh1uIdBoFMdZaZIEqdZr_gL0XXsXKEBc_Gu_4bPt7HHx-yq6Ky8jDevMm/exec";</script>
@@ -4213,15 +4213,19 @@
     function lapAvg_(v) { return v.length ? Math.round(v.reduce((a, x) => a + x, 0) / v.length * 10) / 10 : null; }
     
     
+    
+    
     function lapHasratScores_() {
-      const per = {};
+      const per = {}, given = {};
       lapJkList_().forEach(jk => {
         if (lapVal_('jk.' + jk + '.on') !== '1') return;
         const sc = lapScoresOf_(lapProgsOf_(jk));
-        Object.keys(sc).forEach(id => { (per[id] = per[id] || []).push(sc[id].avg); });
+        Object.keys(sc).forEach(id => { (per[id] = per[id] || []).push(sc[id].avg); given[id] = (given[id] || 0) + 1; });
+        const main = (lapData.hasrat || []).find(g => g.id === lapUtama_(jk));
+        if (main) main.items.forEach((t, i) => { const id = main.id + '.' + (i + 1); if (!sc[id]) (per[id] = per[id] || []).push(0); });
       });
       const out = {};
-      Object.keys(per).forEach(id => { out[id] = { avg: lapAvg_(per[id]), n: per[id].length }; });
+      Object.keys(per).forEach(id => { out[id] = { avg: lapAvg_(per[id]), n: per[id].length, c: given[id] || 0 }; });
       return out;
     }
     
@@ -4753,7 +4757,7 @@
       const av = lapRiAvg_(hs);
       const mk = lapMarkahList_();
       box.innerHTML = (lapData.hasrat || []).map(g => '<div class="lapf-hg"><div class="lapf-hg-h">' + lapE_(g.nama) + '</div>'
-          + g.items.map((t, i) => { const o = hs[g.id + '.' + (i + 1)]; return '<div class="lapf-hi"><span>' + (i + 1) + '. ' + lapE_(t) + '</span><b>' + (o ? o.avg : 0) + '%</b><small>' + (o ? o.n + ' JK' : 'Tiada program') + '</small></div>'; }).join('')
+          + g.items.map((t, i) => { const o = hs[g.id + '.' + (i + 1)]; return '<div class="lapf-hi"><span>' + (i + 1) + '. ' + lapE_(t) + '</span><b>' + (o ? o.avg : 0) + '%</b><small>' + (o && o.c ? o.c + '/' + o.n + ' JK' : 'Tiada program') + '</small></div>'; }).join('')
           + '</div>').join('')
         + '<div class="lapf-hi lapf-hi-avg"><span>Purata keseluruhan</span><b>' + (av === null ? '-' : av + '%') + '</b><small>purata semua Hasrat Strategik</small></div>'
         + '<div class="lapf-hg"><div class="lapf-hg-h">Markah setiap JK</div>'
