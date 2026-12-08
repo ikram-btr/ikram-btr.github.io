@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta name="ibtr-versi" content="1.09771808bae5">
+  <script>window.IBTR_API = "https://script.google.com/macros/s/AKfycby2p1Cd02pJh1uIdBoFMdZaZIEqdZr_gL0XXsXKEBc_Gu_4bPt7HHx-yq6Ky8jDevMm/exec";</script>
+  <script>(function () {
+  // google.script.run for the pages on ikram-btr.github.io. Each call is a
+  // cookie-free fetch (credentials: 'omit') to the web app's doPost, so
+  // Google never sees the person's Google accounts and a browser signed in
+  // to several accounts works. Same handlers as google.script.run:
+  // withSuccessHandler(result, userObject), withFailureHandler(Error,
+  // userObject), withUserObject. Network errors are retried only for calls
+  // that only read (safe to repeat).
+  var API = window.IBTR_API;
+  if (!API || (window.google && window.google.script && window.google.script.run)) return;
+  var ULANG = /^(get|verify|check|lookup|resume|preview|bacaSheet|exportProgramData|laporanJkLuarOpen|kioskHalaman|kioskAhliWarm|kioskCheckAhli|halamanAwam)/;
+  function hantar(fn, args, cuba) {
+    return fetch(API, {
+      method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, args: args })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(null, function () {
+      if (cuba > 0) {
+        return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return hantar(fn, args, cuba - 1); });
+      }
+      throw new Error('Ralat sambungan. Sila semak internet anda dan cuba lagi.');
+    });
+  }
+  function jalan(fn, args, ok, gagal, u) {
+    args = args.map(function (a) { return a === undefined ? null : a; });
+    hantar(fn, args, ULANG.test(fn) ? 2 : 0).then(function (j) {
+      if (j && j.ok) return { ok: true, r: j.r };
+      return { ok: false, e: new Error((j && j.e) || 'Ralat pelayan. Sila cuba lagi.') };
+    }, function (err) {
+      return { ok: false, e: err };
+    }).then(function (x) {
+      if (x.ok) { if (ok) ok(x.r, u); }
+      else if (gagal) gagal(x.e, u);
+      else if (window.console) console.error(x.e);
+    });
+  }
+  function bina(ok, gagal, u) {
+    var b = {
+      withSuccessHandler: function (h) { return bina(h, gagal, u); },
+      withFailureHandler: function (h) { return bina(ok, h, u); },
+      withUserObject: function (o) { return bina(ok, gagal, o); }
+    };
+    return new Proxy(b, {
+      get: function (t, p) {
+        if (Object.prototype.hasOwnProperty.call(t, p)) return t[p];
+        if (typeof p !== 'string' || p === 'then' || p === 'toJSON' || p === 'constructor') return undefined;
+        return function () { jalan(p, Array.prototype.slice.call(arguments), ok, gagal, u); };
+      }
+    });
+  }
+  window.google = window.google || {};
+  window.google.script = window.google.script || {};
+  window.google.script.run = bina(null, null, undefined);
+})();</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#00929F">
+  <title>Dashboard JKK | IKRAM Bandar Tun Razak</title>
+  <style>
+    html, body { margin: 0; min-height: 100%; }
+    body { font-family: Inter, -apple-system, "Segoe UI", Arial, sans-serif; background: linear-gradient(135deg, #f0fafa 0%, #e0f2f1 100%);
+      background-attachment: fixed; color: #333; -webkit-font-smoothing: antialiased; }
+    .skrin { min-height: 100vh; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .skrin[hidden] { display: none; }
+    .putar { width: 2rem; height: 2rem; border: .25em solid #00929F; border-right-color: transparent; border-radius: 50%; animation: putar .75s linear infinite; }
+    .kad { width: 100%; max-width: 360px; box-sizing: border-box; background: #fff; border: 1px solid #DCEFEE; border-radius: 22px;
+      padding: 36px 30px 30px; text-align: center; box-shadow: 0 20px 50px rgba(0, 94, 102, .10); animation: naik .6s cubic-bezier(.22, 1, .36, 1) both; }
+    .kad img { height: 110px; width: auto; margin-bottom: 26px; }
+    .kad input { display: block; width: 100%; box-sizing: border-box; height: 46px; margin-bottom: 8px; padding: 6px 12px; text-align: center;
+      font: 400 1rem Inter, -apple-system, "Segoe UI", Arial, sans-serif; color: #212529; background: #fff; border: 1px solid #dee2e6; border-radius: 6px; }
+    .kad input:focus { outline: 0; border-color: #80c9cf; box-shadow: 0 0 0 .25rem rgba(0, 146, 159, .25); }
+    .ralat { color: #D6534B; font-size: .875em; margin-bottom: 8px; }
+    .ralat[hidden] { display: none; }
+    .kad button { display: flex; align-items: center; justify-content: center; width: 100%; height: 46px; font: 500 1rem Inter, -apple-system, "Segoe UI", Arial, sans-serif;
+      color: #fff; background: #00929F; border: 0; border-radius: 6px; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 146, 159, .18); }
+    .kad button:hover { background: #007A85; }
+    .kad button:disabled { opacity: .75; cursor: default; }
+    .kad button .putar { width: 1rem; height: 1rem; border-width: .2em; border-color: #fff; border-right-color: transparent; }
+    .kad.goyang { animation: goyang .4s ease; }
+    @keyframes putar { to { transform: rotate(360deg); } }
+    @keyframes naik { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+    @keyframes goyang { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+    @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="skrin" id="pMuat"><div class="putar" role="status" aria-label="Memuatkan"></div></div>
+  <div class="skrin" id="pSkrin" hidden>
+    <form class="kad" id="pKad" autocomplete="off">
+      <img src="https://lh3.googleusercontent.com/d/1vHUqm7a5dHxKoVtBhc6XtwyoG8xodEep" alt="IKRAM Bandar Tun Razak">
+      <input type="password" id="pKata" placeholder="Kata laluan" aria-label="Kata laluan">
+      <div class="ralat" id="pRalat" hidden>Kata laluan tidak sah</div>
+      <button type="submit" id="pMasuk">Masuk</button>
+    </form>
+  </div>
+  <script>
+  (function () {
+    // The Dashboard's front door. This page holds only the login: the
+    // Dashboard itself (its pages, menus and code) is sent by the server
+    // after a correct password (getDashboardApp) and written over this page.
+    // It is kept on this device, so later visits open it straight away
+    // (the Dashboard then asks for the password itself when the session has
+    // ended). VERSI is the version of the Dashboard the server has now.
+    var VERSI = '1.5be56e679d1b';
+    var SESI = 'ibtr_dashboard_session';
+    var APL = 'ibtr_dashboard_app';
+    var HAD = 15 * 60 * 1000;
+    function baca(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+    function tulis(a) { document.open(); document.write(a.html); document.close(); }
+    var simpan = baca(APL);
+    // After this page has been read in (document.open is ignored while the
+    // page's own script is still being read).
+    if (simpan && simpan.versi === VERSI && simpan.html) { setTimeout(function () { tulis(simpan); }, 0); return; }
+
+    var muat = document.getElementById('pMuat'), skrin = document.getElementById('pSkrin');
+    var kad = document.getElementById('pKad'), kata = document.getElementById('pKata');
+    var ralat = document.getElementById('pRalat'), btn = document.getElementById('pMasuk');
+    function tunjuk(msg) {
+      muat.hidden = true;
+      skrin.hidden = false;
+      btn.disabled = false;
+      btn.textContent = 'Masuk';
+      ralat.hidden = !msg;
+      if (msg) ralat.textContent = msg;
+      setTimeout(function () { kata.focus(); }, 50);
+    }
+    function ambil(token, gagal) {
+      google.script.run.withSuccessHandler(function (a) {
+        if (!a || !a.html) { gagal(); return; }
+        try { localStorage.setItem(APL, JSON.stringify(a)); } catch (e) { try { localStorage.removeItem(APL); } catch (e2) {} }
+        tulis(a);
+      }).withFailureHandler(function () { gagal(); }).getDashboardApp(token);
+    }
+    kad.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!kata.value) { kata.focus(); return; }
+      btn.disabled = true;
+      btn.innerHTML = '<span class="putar"></span>';
+      ralat.hidden = true;
+      google.script.run.withSuccessHandler(function (res) {
+        if (res && res.ok) {
+          try { localStorage.setItem(SESI, JSON.stringify({ token: res.token, level: res.level, lastActive: Date.now() })); } catch (e) {}
+          kata.value = '';
+          ambil(res.token, function () { tunjuk('Dashboard tidak dapat dimuatkan. Cuba lagi.'); });
+          return;
+        }
+        tunjuk('Kata laluan tidak sah');
+        kad.classList.remove('goyang');
+        void kad.offsetWidth;
+        kad.classList.add('goyang');
+        kata.select();
+      }).withFailureHandler(function () {
+        tunjuk('Tidak dapat menghubungi pelayan. Cuba lagi.');
+      }).loginDashboard(kata.value);
+    });
+    var s = baca(SESI);
+    if (s && s.token && s.level && Date.now() - (s.lastActive || 0) < HAD) ambil(s.token, function () { tunjuk(''); });
+    else tunjuk('');
+  })();
+  </script>
+</body>
+</html>
