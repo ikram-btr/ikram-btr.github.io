@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta name="ibtr-versi" content="1.6c44ab49e7cf">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IKRAM Bandar Tun Razak</title>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <style>
+    html, body { margin: 0; min-height: 100%; background: #f0fafa; }
+    .ibtr-muat { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center;
+      font: 600 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #00929F; }
+  </style>
+</head>
+<body>
+  <div class="ibtr-muat" id="m">Membuka pautan...</div>
+  <script>
+  // A link made in the last minute or so, before GitHub Pages has published
+  // it: read its page straight from the repository. A short link (a
+  // redirect page) goes on to its address; a full page (the Dashboard) is
+  // shown here.
+  (function () {
+    var slug = location.pathname.replace(/^\/+|\/+$/g, '');
+    var m = document.getElementById('m');
+    var fail = function () { m.textContent = 'Pautan tidak dijumpai.'; };
+    if (!/^[A-Za-z0-9-]+$/.test(slug)) { fail(); return; }
+    var tries = 0;
+    (function go() {
+      fetch('https://raw.githubusercontent.com/ikram-btr/ikram-btr.github.io/main/' + slug + '/index.html?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+        .then(function (t) {
+          var x = /<meta name="ibtr-target" content="([^"]+)"/.exec(t);
+          if (x) {
+            var u = x[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+            if (!/^https:\/\//.test(u)) throw 0;
+            location.replace(u);
+            return;
+          }
+          if (t.indexOf('<meta name="ibtr-versi"') < 0) throw 0;
+          document.open(); document.write(t); document.close();
+        })
+        .catch(function () { if (++tries < 4) setTimeout(go, 1500); else fail(); });
+    })();
+  })();
+  </script>
+</body>
+</html>
