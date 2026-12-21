@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta name="ibtr-versi" content="1.c126fca9ef4d">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#00929F">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>IKRAM Bandar Tun Razak</title>
+  <meta property="og:title" content="IKRAM Bandar Tun Razak">
+  <meta property="og:description" content="IKRAM Bandar Tun Razak">
+  <style>
+    html, body { margin: 0; min-height: 100%; background: #f0fafa; }
+    .ibtr-muat { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center;
+      padding: 16px; text-align: center; font: 600 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #00929F; }
+    .ibtr-muat button { font: 600 14px system-ui, -apple-system, "Segoe UI", sans-serif; color: #fff; background: #00929F;
+      border: 0; border-radius: 10px; padding: 10px 22px; cursor: pointer; }
+    .ibtr-muat button[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="ibtr-muat"><div id="ibtr-mesej">Sedang dimuatkan...</div><button type="button" id="ibtr-cuba" hidden>Cuba lagi</button></div>
+  <script>
+  (function () {
+    // IKRAM Bandar Tun Razak pages (Pendaftaran, Kehadiran, Sertai Usrah,
+    // Papar, Daftar Program, Laporan JK, Kongsi). This page no longer frames
+    // the Apps Script web apps (that fails for browsers signed in to several
+    // Google accounts). It asks the web app for the page's HTML with a
+    // cookie-free fetch and shows it here; the page's own server calls go
+    // the same way (google.script.run is replaced by IBTR_SHIM).
+    var KIOSK = 'https://script.google.com/macros/s/AKfycbxr_Rg7YQ9tI00a7mWeOnTl31QyNqnQ5YQrIEvDRV-kQEGjs-Lf0aza4oslaK8w-XOU/exec';
+    var DASH = 'https://script.google.com/macros/s/AKfycby2p1Cd02pJh1uIdBoFMdZaZIEqdZr_gL0XXsXKEBc_Gu_4bPt7HHx-yq6Ky8jDevMm/exec';
+    var SHIM = "(function () {\n  // google.script.run for the pages on ikram-btr.github.io. Each call is a\n  // cookie-free fetch (credentials: 'omit') to the web app's doPost, so\n  // Google never sees the person's Google accounts and a browser signed in\n  // to several accounts works. Same handlers as google.script.run:\n  // withSuccessHandler(result, userObject), withFailureHandler(Error,\n  // userObject), withUserObject. Network errors are retried only for calls\n  // that only read (safe to repeat).\n  var API = window.IBTR_API;\n  if (!API || (window.google && window.google.script && window.google.script.run)) return;\n  var ULANG = /^(get|verify|check|lookup|resume|preview|bacaSheet|exportProgramData|laporanJkLuarOpen|kioskHalaman|kioskAhliWarm|kioskCheckAhli|halamanAwam)/;\n  function hantar(fn, args, cuba) {\n    return fetch(API, {\n      method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'follow',\n      headers: { 'Content-Type': 'text/plain;charset=utf-8' },\n      body: JSON.stringify({ fn: fn, args: args })\n    }).then(function (r) {\n      if (!r.ok) throw new Error('HTTP ' + r.status);\n      return r.json();\n    }).then(null, function () {\n      if (cuba > 0) {\n        return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return hantar(fn, args, cuba - 1); });\n      }\n      throw new Error('Ralat sambungan. Sila semak internet anda dan cuba lagi.');\n    });\n  }\n  function jalan(fn, args, ok, gagal, u) {\n    args = args.map(function (a) { return a === undefined ? null : a; });\n    hantar(fn, args, ULANG.test(fn) ? 2 : 0).then(function (j) {\n      if (j && j.ok) return { ok: true, r: j.r };\n      return { ok: false, e: new Error((j && j.e) || 'Ralat pelayan. Sila cuba lagi.') };\n    }, function (err) {\n      return { ok: false, e: err };\n    }).then(function (x) {\n      if (x.ok) { if (ok) ok(x.r, u); }\n      else if (gagal) gagal(x.e, u);\n      else if (window.console) console.error(x.e);\n    });\n  }\n  function bina(ok, gagal, u) {\n    var b = {\n      withSuccessHandler: function (h) { return bina(h, gagal, u); },\n      withFailureHandler: function (h) { return bina(ok, h, u); },\n      withUserObject: function (o) { return bina(ok, gagal, o); }\n    };\n    return new Proxy(b, {\n      get: function (t, p) {\n        if (Object.prototype.hasOwnProperty.call(t, p)) return t[p];\n        if (typeof p !== 'string' || p === 'then' || p === 'toJSON' || p === 'constructor') return undefined;\n        return function () { jalan(p, Array.prototype.slice.call(arguments), ok, gagal, u); };\n      }\n    });\n  }\n  window.google = window.google || {};\n  window.google.script = window.google.script || {};\n  window.google.script.run = bina(null, null, undefined);\n})();";
+    var q = new URLSearchParams(location.search);
+    var mode = q.get('mode') || 'kehadiran';
+    var titles = {
+      pendaftaran: 'Pendaftaran Program IBTR', kehadiran: 'Kehadiran Program IBTR', jomusrah: 'Sertai Usrah IKRAM BTR',
+      papar: 'Papar Pendaftaran', daftarprogram: 'Daftar Program', laporanjk: 'Laporan JK', kongsi: 'Kongsi Newsletter'
+    };
+    if (titles[mode]) document.title = titles[mode];
+    var api = KIOSK, fn = 'kioskHalaman', arg;
+    if (mode === 'daftarprogram') { api = DASH; fn = 'halamanAwam'; arg = { page: 'daftar' }; }
+    else if (mode === 'laporanjk') { api = DASH; fn = 'halamanAwam'; arg = { page: 'laporanjk', id: q.get('id') || '' }; }
+    else if (mode === 'kongsi') {
+      var t = /^#t=/.test(location.hash) ? location.hash.slice(3) : (q.get('t') || '');
+      try { t = decodeURIComponent(t); } catch (e) {}
+      api = DASH; fn = 'halamanAwam'; arg = { page: 'kongsi', t: t };
+    }
+    else arg = { mode: mode, program: q.get('program') || '', nurseri: q.get('nurseri') || '', id: q.get('id') || '' };
+
+    var mesej = document.getElementById('ibtr-mesej');
+    var cuba = document.getElementById('ibtr-cuba');
+    function tunjuk(r) {
+      var tambah = '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+        + '<script>window.IBTR_API = ' + JSON.stringify(api) + ';<\/script>'
+        + '<script>' + SHIM + '<\/script>';
+      var html = String(r.html || '');
+      var m = /<head[^>]*>/i.exec(html);
+      html = m ? html.slice(0, m.index + m[0].length) + tambah + html.slice(m.index + m[0].length) : tambah + html;
+      document.open();
+      document.write(html);
+      document.close();
+      if (r.title) document.title = r.title;
+    }
+    function gagal(msg) {
+      mesej.textContent = msg || 'Maaf, halaman tidak dapat dimuatkan. Sila semak internet anda dan cuba lagi.';
+      cuba.hidden = false;
+    }
+    function muat(baki) {
+      fetch(api, {
+        method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ fn: fn, args: [arg] })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (j) {
+        if (j && j.ok && j.r && j.r.html) tunjuk(j.r);
+        else gagal(j && j.e ? 'Maaf: ' + j.e : '');
+      }, function () {
+        if (baki > 0) setTimeout(function () { muat(baki - 1); }, 1500);
+        else gagal('');
+      });
+    }
+    cuba.onclick = function () { cuba.hidden = true; mesej.textContent = 'Sedang dimuatkan...'; muat(1); };
+    muat(2);
+  })();
+  </script>
+</body>
+</html>
